@@ -1,13 +1,108 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  user
+}
+
+enum SubscriptionStatus {
+  active
+  inactive
+  cancelled
+  expired
+}
+
+enum ProductType {
+  website_bot
+  instagram_bot
+  whatsapp_bot
+  email_bot
+}
+
+model User {
+  id              String          @id @default(uuid())
+  name            String
+  email           String          @unique
+  password        String
+  role            Role            @default(user)
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  subscriptions   Subscription[]
+  products        ProductInstance[]
+  leads           Lead[]
+}
+
+model Plan {
+  id              String   @id @default(uuid())
+  name            String
+  productType     ProductType
+  priceUsd        Float
+  setupFeeUsd     Float
+  createdAt       DateTime @default(now())
+
+  subscriptions   Subscription[]
+}
+
+model Subscription {
+  id              String              @id @default(uuid())
+  userId          String
+  planId          String
+  status          SubscriptionStatus  @default(active)
+  startDate       DateTime            @default(now())
+  endDate         DateTime?
+  razorpayOrderId String?
+  razorpayPayId   String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  user            User                @relation(fields: [userId], references: [id])
+  plan            Plan                @relation(fields: [planId], references: [id])
+}
+
+model ProductInstance {
+  id              String       @id @default(uuid())
+  userId          String
+  productType     ProductType
+  config          Json
+  isActive        Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  user            User         @relation(fields: [userId], references: [id])
+  leads           Lead[]
+}
+
+model Lead {
+  id              String   @id @default(uuid())
+  userId          String
+  productId       String
+  name            String?
+  email           String?
+  phone           String?
+  message         String?
+  source          String
+  createdAt       DateTime @default(now())
+
+  user            User             @relation(fields: [userId], references: [id])
+  product         ProductInstance  @relation(fields: [productId], references: [id])
+}
+
+model DemoSession {
+  id              String   @id @default(uuid())
+  businessName    String
+  industry        String
+  config          Json
+  messageCount    Int      @default(0)
+  regenerationCount Int    @default(0)
+  expiresAt       DateTime
+  createdAt       DateTime @default(now())
 }

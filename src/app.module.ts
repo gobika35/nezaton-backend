@@ -11,9 +11,10 @@ import { IntegrationsModule } from './integrations/integrations.module';
 import { LeadsModule } from './leads/leads.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { AdminModule } from './admin/admin.module';
+import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
-  imports: [AuthModule, UsersModule, ProductsModule, OrdersModule, SubscriptionsModule, AiModule, IntegrationsModule, LeadsModule, AnalyticsModule, AdminModule],
+  imports: [AuthModule, UsersModule, ProductsModule, OrdersModule, SubscriptionsModule, AiModule, IntegrationsModule, LeadsModule, AnalyticsModule, AdminModule, PrismaModule],
   controllers: [AppController],
   providers: [AppService],
 })
